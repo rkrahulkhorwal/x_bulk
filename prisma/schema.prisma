@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String
+  password       String
+  plan           String   @default("free")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  xApiKey            String?
+  xApiSecret         String?
+  xAccessToken       String?
+  xAccessTokenSecret String?
+  xBearerToken       String?
+  xUserId            String?
+
+  streamRules    StreamRule[]
+  savedSearches  SavedSearch[]
+  activityLogs   ActivityLog[]
+}
+
+model StreamRule {
+  id        String   @id @default(cuid())
+  ruleId    String?
+  value     String
+  tag       String?
+  active    Boolean  @default(true)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model SavedSearch {
+  id        String   @id @default(cuid())
+  query     String
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  action    String
+  details   String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
